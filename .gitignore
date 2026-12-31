@@ -7,4 +7,5 @@ _site/
 __pycache__/
 *.pyc
 tools/pdf_render
+tools/gis_cache/
 
