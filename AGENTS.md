@@ -46,9 +46,9 @@ Read `CHANGELOG.md` only when cutting a release or checking history; read `docs/
 
 ## 4. Architecture & Commands
 
-- **Accuracy Gate:** `python3 tools/verify_accuracy.py` (39 checks `≤ 0.50"`)
+- **Accuracy Gate:** `python3 tools/verify_accuracy.py` (39 checks `≤ 0.50"`) · **Context Gate:** `python3 tools/verify_context_accuracy.py` (24 checks `≤ 5.00"`)
 - **Build Standalone HTML:** `python3 tools/build_standalone.py` -> `dist/24_Marion_Ave_3D_Model.html`
 - **Local Dev Server:** `python3 serve.py` (`http://127.0.0.1:8424`)
 - **Visual Captures (15 views):** `bash tools/capture_renders.sh` (local Chrome)
-- **Local-Only PDF/Vector Tools (`.gitignore`d, unavailable in cloud CI):** `source/` PDFs, `tools/pdf_render` (macOS PDFKit), `tools/extract_*.py`, `tools/*_dump.txt`
-- **Modules:** `src/data/` (`project.js`, `site.js`, `floor0_basement.js`, `floor1_first.js`, `floor2_second.js`, `floor3_attic_roof.js`) · `src/engine/` (`builder.js`, `roof.js`, `vehicle.js`, `materials.js`, `solar.js`, `camera.js`, `measure.js`) · `src/main.js`, `index.html`, `src/styles.css`
+- **Local-Only PDF/Vector Tools (`.gitignore`d, unavailable in cloud CI):** `source/` PDFs, `tools/pdf_render` (macOS PDFKit), `tools/extract_*.py`, `tools/*_dump.txt`, `tools/gis_cache/`
+- **Modules:** `src/data/` (`project.js`, `site.js`, `neighborhood_gis.js`, `neighborhood_details.js`, `floor0_basement.js`, `floor1_first.js`, `floor2_second.js`, `floor3_attic_roof.js`) · `src/engine/` (`builder.js`, `context.js`, `roof.js`, `vehicle.js`, `materials.js`, `solar.js`, `camera.js`, `measure.js`) · `src/main.js`, `index.html`, `src/styles.css`

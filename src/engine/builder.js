@@ -8,6 +8,8 @@
 import * as THREE from 'three';
 import { PROJECT } from '../data/project.js';
 import { SITE } from '../data/site.js';
+import { NEIGHBORHOOD_DETAILS } from '../data/neighborhood_details.js';
+import { buildPolygonBuilding, buildContextDetails } from './context.js';
 
 function addEdges(mesh, edgeMat, thresholdAngle = 22) {
   const edges = new THREE.EdgesGeometry(mesh.geometry, thresholdAngle);
@@ -424,31 +426,10 @@ export function buildSite(mats) {
   // --- COMPASS ROSE ---
   const compassGroup = buildCompassRose();
 
-  // --- 3×3 SURROUNDING NEIGHBORHOOD DWELLINGS (ALL 8 HOMES + GARAGES ON BY DEFAULT FOR SHADOWS!) ---
+  // --- 3×3 SURROUNDING NEIGHBORHOOD DWELLINGS (ALL 8 HOMES + GARAGES ON BY DEFAULT FOR SOLID SHADOWS!) ---
   const buildNeighborList = (list, targetGroup) => {
     for (const nb of list || []) {
-      const g = new THREE.Group();
-      if (nb.polygon) {
-        const pm = makePolygonPrism(nb.polygon, nb.y1 ?? -1.0, nb.eaveY ?? 22.0, mats.neighborMass, mats.edgeLight, true);
-        if (pm) { pm.userData = { inspectType: 'neighbor', title: nb.name, detail: nb.note }; g.add(pm); }
-      }
-      for (const b of nb.boxes || []) {
-        const m = makeBox(b.x1, b.x2, b.y1, b.y2, b.z1, b.z2, mats.neighborMass, mats.edgeLight, true);
-        if (m) { m.userData = { inspectType: 'neighbor', title: nb.name, detail: nb.note }; g.add(m); }
-      }
-      if (nb.roofBounds) {
-        const rb = nb.roofBounds;
-        const rx = (rb.x1 + rb.x2) * 0.5, rw = rb.x2 - rb.x1, rd = rb.z2 - rb.z1, rh = nb.roofPeakY - rb.eaveY;
-        const roofShape = new THREE.Shape();
-        roofShape.moveTo(-rw / 2, 0); roofShape.lineTo(rw / 2, 0); roofShape.lineTo(0, rh); roofShape.closePath();
-        const rMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape, { depth: rd, bevelEnabled: false }), mats.neighborRoof);
-        rMesh.position.set(rx, rb.eaveY, rb.z1);
-        rMesh.castShadow = true; rMesh.receiveShadow = true;
-        addEdges(rMesh, mats.edgeLight);
-        rMesh.userData = { inspectType: 'neighbor', title: nb.name, detail: nb.note };
-        g.add(rMesh);
-      }
-      targetGroup.add(g);
+      targetGroup.add(buildPolygonBuilding(nb, mats));
     }
   };
   buildNeighborList(SITE.adjacentDwellings, neighborsGroup);
@@ -459,7 +440,12 @@ export function buildSite(mats) {
   oppositeGroup.visible = true;
   rearNeighborsGroup.visible = true;
 
-  return { lotGroup, streetGroup, landscapeGroup, easementGroup, neighborsGroup, oppositeGroup, rearNeighborsGroup, compassGroup };
+  // --- PHASE-2 VISUAL DETAILS (6'-0" Uniform Instanced Fences, Stairs, Walkways, Driveways, Bushes, Poles) ---
+  const { fencesGroup, detailsGroup } = buildContextDetails(NEIGHBORHOOD_DETAILS, mats);
+  fencesGroup.visible = true;
+  detailsGroup.visible = true;
+
+  return { lotGroup, streetGroup, landscapeGroup, easementGroup, neighborsGroup, oppositeGroup, rearNeighborsGroup, fencesGroup, detailsGroup, compassGroup };
 }
 
 // =============================================================================

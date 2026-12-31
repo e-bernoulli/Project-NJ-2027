@@ -17,6 +17,7 @@ import { createMaterials } from './engine/materials.js';
 import { CameraController } from './engine/camera.js';
 import { computeSunPosition, computeSolarArcPoints, formatHour, dayOfYear, monthDayFromDoy } from './engine/solar.js';
 import { buildSite, buildGeoGround, buildFloorLevel, buildPdfOverlay } from './engine/builder.js';
+import { setNeighborOpacity as applyNeighborOpacity } from './engine/context.js';
 import { buildRoof } from './engine/roof.js';
 import { buildTeslaModelY } from './engine/vehicle.js';
 import { MeasureTool, formatFeetInches } from './engine/measure.js';
@@ -72,6 +73,8 @@ class App {
       this.site.neighborsGroup,
       this.site.oppositeGroup,
       this.site.rearNeighborsGroup,
+      this.site.fencesGroup,
+      this.site.detailsGroup,
       this.site.compassGroup
     );
 
@@ -199,17 +202,18 @@ class App {
 
     this.sunLight = new THREE.DirectionalLight(0xfff5e4, 2.15);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
+    const shadowSize = Math.min(4096, this.renderer.capabilities.maxTextureSize || 2048);
+    this.sunLight.shadow.mapSize.set(shadowSize, shadowSize);
     this.sunLight.shadow.camera.near = 10;
     this.sunLight.shadow.camera.far = 520;
-    const d = 195; // Full 3×3 neighborhood shadow frustum (covers across-street & Wayne Ave rear homes!)
+    const d = 165; // Tightened 3×3 neighborhood shadow frustum for crisp stairs/fences/poles shadows
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0005;
-    this.sunLight.shadow.normalBias = 0.05;
-    this.sunLight.target.position.set(18, 12, -20);
+    this.sunLight.shadow.bias = -0.0003;
+    this.sunLight.shadow.normalBias = 0.03;
+    this.sunLight.target.position.set(18, 12, -16);
     this.scene.add(this.sunLight, this.sunLight.target);
 
     this.fillLight = new THREE.DirectionalLight(0xc2dcf5, 0.36);
@@ -235,6 +239,17 @@ class App {
     );
     this.solarVizGroup.add(this.sunArcLine);
     this.scene.add(this.solarVizGroup);
+  }
+
+  setNeighborOpacity(v) {
+    const val = Math.max(0, Math.min(1, Number(v)));
+    applyNeighborOpacity([
+      this.site.neighborsGroup,
+      this.site.oppositeGroup,
+      this.site.rearNeighborsGroup,
+    ], val);
+    const lbl = document.getElementById('neighbor-opacity-val');
+    if (lbl) lbl.textContent = `${Math.round(val * 100)}%`;
   }
 
   // Switch between 'ground' (3D Architectural), 'map' (Live ESRI Parcel & Street Map), and 'earth' (Live ESRI Satellite)
@@ -569,12 +584,14 @@ class App {
     this.site.neighborsGroup.visible = false;
     this.site.oppositeGroup.visible = false;
     this.site.rearNeighborsGroup.visible = false;
+    this.site.fencesGroup.visible = false;
+    this.site.detailsGroup.visible = false;
     this.site.landscapeGroup.visible = false;
     this.site.streetGroup.visible = false;
     this.site.compassGroup.visible = false;
     this.solarVizGroup.visible = false;
     if (this.refCar) this.refCar.visible = false;
-    ['chk-neighbors', 'chk-opposite', 'chk-rear-neighbors', 'chk-trees', 'chk-street', 'chk-compass', 'chk-car'].forEach(id => {
+    ['chk-neighbors', 'chk-opposite', 'chk-rear-neighbors', 'chk-fences', 'chk-trees', 'chk-street', 'chk-compass', 'chk-car'].forEach(id => {
       const el = document.getElementById(id); if (el) el.checked = false;
     });
 
@@ -596,12 +613,14 @@ class App {
     this.site.neighborsGroup.visible = true;
     this.site.oppositeGroup.visible = true;
     this.site.rearNeighborsGroup.visible = true;
+    this.site.fencesGroup.visible = true;
+    this.site.detailsGroup.visible = true;
     this.site.landscapeGroup.visible = true;
     this.site.streetGroup.visible = (this.geoMode === 'ground');
     this.site.compassGroup.visible = true;
     this.solarVizGroup.visible = true;
     if (this.refCar) this.refCar.visible = true;
-    ['chk-neighbors', 'chk-opposite', 'chk-rear-neighbors', 'chk-trees', 'chk-compass', 'chk-car'].forEach(id => {
+    ['chk-neighbors', 'chk-opposite', 'chk-rear-neighbors', 'chk-fences', 'chk-trees', 'chk-compass', 'chk-car'].forEach(id => {
       const el = document.getElementById(id); if (el) el.checked = true;
     });
     const stChk = document.getElementById('chk-street');
@@ -969,7 +988,12 @@ class App {
     bindChk('chk-neighbors',      on => { this.site.neighborsGroup.visible = on; });
     bindChk('chk-opposite',       on => { this.site.oppositeGroup.visible = on; });
     bindChk('chk-rear-neighbors', on => { this.site.rearNeighborsGroup.visible = on; });
+    bindChk('chk-fences',         on => { this.site.fencesGroup.visible = on; });
     bindChk('chk-easement',       on => { this.site.easementGroup.visible = on; });
+    const nbOpacitySlider = document.getElementById('neighbor-opacity');
+    if (nbOpacitySlider) {
+      nbOpacitySlider.addEventListener('input', e => this.setNeighborOpacity(e.target.value));
+    }
 
     // 4. Annotations & Lighting
     bindChk('chk-swings',  on => { allLevels().forEach(l => { l.swingArcsGroup.visible = on; }); });

@@ -80,6 +80,7 @@ def build():
     modules = [
         ("src/data/project.js", ["PROJECT"]),
         ("src/data/site.js", ["SITE"]),
+        ("src/data/neighborhood_details.js", ["NEIGHBORHOOD_DETAILS"]),
         ("src/data/floor0_basement.js", ["FLOOR0_BASEMENT"]),
         ("src/data/floor1_first.js", ["FLOOR1_FIRST"]),
         ("src/data/floor2_second.js", ["FLOOR2_SECOND"]),
@@ -100,6 +101,17 @@ def build():
             ],
         ),
         ("src/engine/measure.js", ["MeasureTool", "formatFeetInches"]),
+        (
+            "src/engine/context.js",
+            [
+                "buildPolygonBuilding",
+                "buildExteriorStair",
+                "buildFenceRuns",
+                "buildCalibratedTree",
+                "buildContextDetails",
+                "setNeighborOpacity",
+            ],
+        ),
         (
             "src/engine/builder.js",
             [

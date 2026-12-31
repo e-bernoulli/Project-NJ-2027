@@ -354,12 +354,24 @@ export function createMaterials() {
     waterHeaterBlue: new THREE.MeshStandardMaterial({ color: 0x4c6e8a, roughness: 0.4, metalness: 0.35 }),
     acUnit: new THREE.MeshStandardMaterial({ color: 0x8c9298, roughness: 0.55, metalness: 0.35 }),
 
-    // Context & Overlays
+    // Context & Overlays (Neighboring buildings default 100% solid opaque with solid shadows)
     neighborMass: new THREE.MeshStandardMaterial({
-      color: 0xc2c8cf, transparent: true, opacity: 0.42, roughness: 0.85,
+      color: 0xc2c8cf, transparent: false, opacity: 1.0, depthWrite: true, roughness: 0.85,
     }),
     neighborRoof: new THREE.MeshStandardMaterial({
-      color: 0x7d858e, transparent: true, opacity: 0.48, roughness: 0.9,
+      color: 0x7d858e, transparent: false, opacity: 1.0, depthWrite: true, roughness: 0.9,
+    }),
+    neighborTrim: new THREE.MeshStandardMaterial({
+      color: 0xdbe1e7, roughness: 0.82,
+    }),
+    neighborConcrete: new THREE.MeshStandardMaterial({
+      color: 0xb7bdc4, roughness: 0.92,
+    }),
+    fenceWood: new THREE.MeshStandardMaterial({
+      color: 0x7d6348, roughness: 0.9,
+    }),
+    fenceVinyl: new THREE.MeshStandardMaterial({
+      color: 0xe6e9ed, roughness: 0.72,
     }),
     edgeDark: new THREE.LineBasicMaterial({ color: 0x1c232b, transparent: true, opacity: 0.42 }),
     edgeLight: new THREE.LineBasicMaterial({ color: 0x3a4654, transparent: true, opacity: 0.28 }),

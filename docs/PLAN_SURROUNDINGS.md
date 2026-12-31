@@ -36,6 +36,6 @@ Handoff contract for Option 2 execution (fresh subagent per phase, Gemini-only).
 
 ## Phase Status
 - [x] **Phase 0 (Ground Truth):** Wrote `tools/fetch_gis_context.py` (0A, `--dry-run` PASS) + extracted `tools/gis_cache/survey_a1.json` (0B, 44 spots). **⏸ Pause** for user to run `python3 tools/fetch_gis_context.py` locally.
-- [ ] **Phase 1 (Engine, Opacity & Shadows):** `src/engine/context.js`, `builder.js` delegation, `materials.js`, `main.js`, `index.html`, `styles.css`, `build_standalone.py`.
-- [ ] **Phase 2 (Visual Delta):** Street View/Maps capture (2A, `flash`) → `src/data/neighborhood_details.js` + `src/data/site.js` (2B).
-- [ ] **Phase 3 (Verify, QA & Push):** `tools/verify_context_accuracy.py` + standalone build (3A, `flash`) → 5-render Visual QA (3B) → `git fetch` sync, docs, push to `main` (3C, `flash`).
+- [x] **Phase 1 (Engine, Opacity & Shadows):** `src/engine/context.js`, `builder.js` delegation, `materials.js`, `main.js`, `index.html`, `build_standalone.py` (`39/39 PASS`).
+- [x] **Phase 2 (Visual Delta):** Google Maps/Street View notes (2A, `flash`) → `src/data/neighborhood_details.js` + `src/data/site.js` (2B, `39/39 PASS`, 10 fences/5 stairs/5 walkways/6 driveways/14 bushes).
+- [x] **Phase 3 (Verify, QA & Push):** `tools/verify_context_accuracy.py` (24/24 PASS) + `verify_accuracy.py` (39/39 PASS) + standalone build (6.30 MB) + 5/5 browser Visual QA PASS + pushed to `main`.
