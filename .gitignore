@@ -1,0 +1,9 @@
+.DS_Store
+source/
+renders/
+dist/
+docs/verification/
+__pycache__/
+*.pyc
+tools/pdf_render
+tools/*_dump.txt

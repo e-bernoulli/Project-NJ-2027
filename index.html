@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>24 Marion Ave, Cliffside Park NJ — Complete 3.5-Story 3D Architectural Model</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.min.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="gl" aria-label="Interactive 3D Architectural Model of 24 Marion Ave, Cliffside Park NJ"></canvas>
+
+  <!-- Floating Toggle Button when Sidebar is Collapsed -->
+  <button id="btn-show-sidebar" title="Show Controls">☰ Controls</button>
+
+  <!-- Left Architectural Control Panel -->
+  <aside id="sidebar">
+    <header class="brand">
+      <div class="brand-row">
+        <h1>24 Marion Ave</h1>
+        <div class="brand-right">
+          <span class="stage-pill">v2.1 · Option 2</span>
+          <button id="btn-hide-sidebar" class="mini-btn" title="Hide panel for full-screen view">‹ Hide</button>
+        </div>
+      </div>
+      <div class="sub">Cliffside Park, NJ 07010 · Block 3503 Lot 10 · Front faces NE (37.0°)</div>
+    </header>
+
+    <nav id="tabs" role="tablist">
+      <button class="on" data-tab="view">View</button>
+      <button data-tab="sun">Sun</button>
+      <button data-tab="doors">Doors</button>
+      <button data-tab="pdf">PDF Audit</button>
+      <button data-tab="log">Verify</button>
+    </nav>
+
+    <!-- TAB 1: VIEW, MAP/EARTH SWITCHER, FLOOR PEELER & CATEGORIZED LAYERS -->
+    <section id="pane-view" class="pane on">
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Ground &amp; Map / Earth View</h2>
+          <span id="geo-status" class="mono">3D Ground</span>
+        </div>
+        <div class="seg-bar seg3" id="geo-mode-bar">
+          <button data-geo="ground" class="on">3D Ground</button>
+          <button data-geo="map">Map View</button>
+          <button data-geo="earth">Earth (Sat)</button>
+        </div>
+        <div class="grid2 mt6">
+          <a id="lnk-gmaps" class="ext-link" href="https://www.google.com/maps/@40.82962,-73.98159,20z/data=!3m1!1e3" target="_blank" rel="noopener">Google Maps ↗</a>
+          <a id="lnk-gearth" class="ext-link" href="https://earth.google.com/web/@40.82962,-73.98159,75a,180d,35y,37h,45t,0r" target="_blank" rel="noopener">Google Earth ↗</a>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Show Floors Up To</h2>
+          <span id="peel-val" class="mono">Full Exterior</span>
+        </div>
+        <div class="seg-bar" id="floor-peel-bar">
+          <button data-peel="basement">Bsmt</button>
+          <button data-peel="floor1">1st</button>
+          <button data-peel="floor2">2nd</button>
+          <button data-peel="attic">Attic</button>
+          <button data-peel="full" class="on">Full</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>Camera Views</h2>
+        <div class="grid2">
+          <button data-cam="iso">3D Isometric</button>
+          <button data-cam="block3x3">3×3 Block Aerial</button>
+          <button data-cam="street">Street View (NE)</button>
+          <button data-cam="rear">Rear Decks (SW)</button>
+          <button data-cam="left">Left (SE · Unit A)</button>
+          <button data-cam="right">Right (NW · Unit B)</button>
+          <button data-cam="plan">Top Ortho Plan</button>
+          <button data-cam="northUp">True North-Up</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Horizontal Section Cut</h2>
+          <span id="cut-val" class="mono">Full Height</span>
+        </div>
+        <input id="cut-slider" type="range" min="1.5" max="42.0" step="0.1" value="42.0" />
+        <div class="grid4 mt6">
+          <button data-cut="4.5">Bsmt</button>
+          <button data-cut="14.8">1st FL</button>
+          <button data-cut="25.0">2nd FL</button>
+          <button data-cut="42.0">Full</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Layers</h2>
+          <div class="mini-actions">
+            <button id="btn-layers-expand" class="mini-btn" title="Expand all layer categories">Expand</button>
+            <button id="btn-layers-collapse" class="mini-btn" title="Collapse all layer categories">Collapse</button>
+          </div>
+        </div>
+
+        <details class="layer-cat" open>
+          <summary>Building Levels <span class="cat-badge">5</span></summary>
+          <div class="cat-body">
+            <label class="chk"><input type="checkbox" id="chk-lvl-basement" checked /> Basement &amp; Foundation (A2)</label>
+            <label class="chk"><input type="checkbox" id="chk-lvl-floor1" checked /> 1st Floor — Living &amp; Kitchen (A4)</label>
+            <label class="chk"><input type="checkbox" id="chk-lvl-floor2" checked /> 2nd Floor — Bedrooms &amp; Baths (A4)</label>
+            <label class="chk"><input type="checkbox" id="chk-lvl-attic" checked /> Attic &amp; Roof Balconies (A5)</label>
+            <label class="chk"><input type="checkbox" id="chk-lvl-roof" checked /> Mansard-Hip Shingle Roof</label>
+          </div>
+        </details>
+
+        <details class="layer-cat" open>
+          <summary>Architectural Elements <span class="cat-badge">7</span></summary>
+          <div class="cat-body">
+            <label class="chk"><input type="checkbox" id="chk-ext-xray" /> X-Ray Exterior Walls (Brick &amp; Hardie)</label>
+            <label class="chk"><input type="checkbox" id="chk-int-walls" checked /> Interior &amp; Party Walls</label>
+            <label class="chk"><input type="checkbox" id="chk-doors" checked /> Doors, Garage &amp; Patio Sliders</label>
+            <label class="chk"><input type="checkbox" id="chk-windows" checked /> Windows (Andersen Casements)</label>
+            <label class="chk"><input type="checkbox" id="chk-stairs" checked /> Stairs &amp; Interior Railings</label>
+            <label class="chk"><input type="checkbox" id="chk-decks" checked /> Rear Decks &amp; Roof Balconies</label>
+            <label class="chk"><input type="checkbox" id="chk-builtins" checked /> Built-In Kitchens, Baths &amp; Fireplaces</label>
+          </div>
+        </details>
+
+        <details class="layer-cat" open>
+          <summary>3×3 Site &amp; Neighborhood <span class="cat-badge">8</span></summary>
+          <div class="cat-body">
+            <label class="chk"><input type="checkbox" id="chk-lot" checked /> 24 Marion Ave Lot, Driveways &amp; Patios</label>
+            <label class="chk"><input type="checkbox" id="chk-street" checked /> Marion Ave &amp; Wayne Ave Streets</label>
+            <label class="chk"><input type="checkbox" id="chk-trees" checked /> Trees, Hedges &amp; Planter Shrubs</label>
+            <label class="chk"><input type="checkbox" id="chk-car" checked /> 2022 Tesla Model Y (Scale Ref · White)</label>
+            <div class="seg-bar seg2 car-loc-bar" id="car-loc-bar">
+              <button data-car-loc="driveway" class="on">Unit A Driveway</button>
+              <button data-car-loc="garage">Unit A Garage</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="chk-neighbors" checked /> Flanking Neighbors (2 Homes + Gar.)</label>
+            <label class="chk"><input type="checkbox" id="chk-opposite" checked /> Across Marion Ave (3 Homes · AM Sun)</label>
+            <label class="chk"><input type="checkbox" id="chk-rear-neighbors" checked /> Rear Wayne Ave (3 Homes · PM Sun)</label>
+            <label class="chk"><input type="checkbox" id="chk-easement" checked /> Storm Water Easement Outline</label>
+          </div>
+        </details>
+
+        <details class="layer-cat">
+          <summary>Annotations &amp; Lighting <span class="cat-badge">4</span></summary>
+          <div class="cat-body">
+            <label class="chk"><input type="checkbox" id="chk-swings" checked /> Door Swing Clearance Arcs</label>
+            <label class="chk"><input type="checkbox" id="chk-compass" checked /> True North Compass &amp; 3D Solar Arc</label>
+            <label class="chk"><input type="checkbox" id="chk-labels" /> Room Dimension Labels</label>
+            <label class="chk"><input type="checkbox" id="chk-shadows" checked /> Real-Time Cast Shadows</label>
+          </div>
+        </details>
+      </div>
+
+      <div class="sec">
+        <h2>First-Person Walkthrough</h2>
+        <button id="btn-walk-mode" class="btn full">Walkthrough (WASD)</button>
+        <div class="grid3 mt6">
+          <button data-teleport="street">Marion Ave</button>
+          <button data-teleport="entryA">Entry A</button>
+          <button data-teleport="livA">1st Liv A</button>
+          <button data-teleport="deckA">1st Deck A</button>
+          <button data-teleport="mbrA">2nd M.Bed</button>
+          <button data-teleport="balcA">Roof Balc</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUN-SHADOW EMULATOR -->
+    <section id="pane-sun" class="pane">
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Cliffside Park Solar Simulator</h2>
+          <span id="sun-phase-pill" class="phase-pill day">Daylight</span>
+        </div>
+        <div class="telemetry">
+          <div id="sun-time-readout" class="tel-main">Jun 21 · 10:30 AM EDT</div>
+          <div id="sun-meta-readout" class="tel-sub">Loading ephemeris…</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>Season Presets</h2>
+        <div class="grid2">
+          <button data-season="winter">Winter (Dec 21)</button>
+          <button data-season="spring">Spring (Mar 20)</button>
+          <button data-season="summer" class="on">Summer (Jun 21)</button>
+          <button data-season="fall">Fall (Sep 22)</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Day of Year</h2>
+          <span id="doy-val" class="mono">Day 172 · Jun 21</span>
+        </div>
+        <div class="doy-wrap">
+          <input id="sun-doy" type="range" min="1" max="365" step="1" value="172" class="doy-slider" />
+          <div class="slider-ticks">
+            <span>Jan</span><span>Mar</span><span>Jun</span><span>Sep</span><span>Dec</span>
+          </div>
+        </div>
+        <div class="row2 mt8">
+          <select id="sun-month">
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6" selected>June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+          <input id="sun-day" type="number" min="1" max="31" value="21" />
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr">
+          <h2>Time of Day (24h)</h2>
+          <span id="daylen-val" class="mono">15h 06m Daylight</span>
+        </div>
+        <div class="daynight-wrap">
+          <div class="dn-bar-box">
+            <div id="daynight-track" class="daynight-track">
+              <span id="marker-rise" class="dn-marker rise" title="Sunrise"></span>
+              <span id="marker-set" class="dn-marker set" title="Sunset"></span>
+            </div>
+            <input id="sun-hour" type="range" min="0.0" max="24.0" step="0.1" value="10.5" class="daynight-slider" />
+          </div>
+          <div class="dn-legend">
+            <span>12a</span>
+            <span id="lbl-rise" class="dn-rise-lbl">☀ 5:24 AM</span>
+            <span>12p</span>
+            <span id="lbl-set" class="dn-set-lbl">☾ 8:31 PM</span>
+            <span>12a</span>
+          </div>
+          <div class="dn-key">
+            <span><i class="sw night"></i>Night</span>
+            <span><i class="sw twi"></i>Twilight</span>
+            <span><i class="sw day"></i>Daylight</span>
+          </div>
+        </div>
+        <button id="btn-sun-play" class="btn full mt8">Play 24h Sun Cycle</button>
+      </div>
+
+      <div class="sec">
+        <h2>True WGS84 Orientation (Satellite Verified)</h2>
+        <ul class="facts">
+          <li><b>Front (Marion Ave / Balconies):</b> N 37.0° E (NE) — Direct morning sunrise</li>
+          <li><b>Rear (Patios &amp; 1st FL Decks):</b> S 37.0° W (SW) — Strong afternoon &amp; sunset sun</li>
+          <li><b>Left (Unit A, 8'–10' yard):</b> S 53.0° E (SE) — Morning &amp; midday sun</li>
+          <li><b>Right (Unit B, 4' yard):</b> N 53.0° W (NW) — Shade side</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: DOORS & WINDOWS -->
+    <section id="pane-doors" class="pane">
+      <div class="sec">
+        <h2>Interactive Doors &amp; Windows</h2>
+        <p class="small">Click any door, garage panel, patio slider, or Andersen casement directly in 3D—or pick from the schedule below—to animate it and inspect callouts.</p>
+        <div class="seg-bar mt6" id="dw-floor-filter">
+          <button data-dw-floor="all" class="on">All</button>
+          <button data-dw-floor="basement">Bsmt</button>
+          <button data-dw-floor="floor1">1st</button>
+          <button data-dw-floor="floor2">2nd</button>
+          <button data-dw-floor="attic">Attic</button>
+        </div>
+        <div class="grid2 mt6">
+          <button id="btn-doors-open">Open Doors</button>
+          <button id="btn-doors-close">Close Doors</button>
+          <button id="btn-doors-plan">CAD Plan Pose (90°)</button>
+          <button id="btn-doors-demo">Loop Demo</button>
+        </div>
+        <button id="btn-wins-toggle" class="btn full mt6">Toggle Casement Windows (45°)</button>
+      </div>
+
+      <div class="sec">
+        <h2 id="dw-sched-heading">Full House Schedule</h2>
+        <div id="door-window-list" class="sched-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PDF OVERLAY VALIDATION (ALL 9 SHEETS: 5 PLANS + 4 ELEVATIONS!) -->
+    <section id="pane-pdf" class="pane">
+      <div class="sec">
+        <h2>Floor Plan Audits (Top-Down Ortho)</h2>
+        <p class="small">Pixel-registered to exact CAD vectors (18.0 pt/ft). Click any floor for zero-parallax Orthographic Audit Mode.</p>
+        <div class="grid2 mt6">
+          <button data-audit="basement" class="accent">Audit Bsmt (A2)</button>
+          <button data-audit="floor1" class="accent">Audit 1st FL (A4)</button>
+          <button data-audit="floor2" class="accent">Audit 2nd FL (A4)</button>
+          <button data-audit="attic" class="accent">Audit Attic (A5)</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>Elevation Audits (Sheet A1 · All 4 Sides)</h2>
+        <p class="small">Vertical CAD overlays (13.5 pt/ft Front/Rear/Right, 9.0 pt/ft Left) for checking sills, heads, decks &amp; roof pitch.</p>
+        <div class="grid2 mt6">
+          <button data-audit-elev="a1ElevFront" class="accent-cyan">Audit Front Elev</button>
+          <button data-audit-elev="a1ElevRear" class="accent-cyan">Audit Rear Elev</button>
+          <button data-audit-elev="a1ElevRight" class="accent-cyan">Audit Right Elev</button>
+          <button data-audit-elev="a1ElevLeft" class="accent-cyan">Audit Left Elev</button>
+        </div>
+        <button id="btn-exit-audit" class="btn full mt6">Exit Audit Mode (Restore Full 3D)</button>
+      </div>
+
+      <div class="sec">
+        <h2>All 9 Registered Overlay Sheets</h2>
+        <details class="layer-cat" open>
+          <summary>Horizontal Plan Sheets <span class="cat-badge">5</span></summary>
+          <div class="cat-body">
+            <label class="chk"><input type="checkbox" id="chk-pdf-a1" /> Sheet A1 — Site Plan (1"=10')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-a2" /> Sheet A2 — Basement Plan (1/4"=1')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-a4f1" /> Sheet A4 — 1st Floor Plan (1/4"=1')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-a4f2" /> Sheet A4 — 2nd Floor Plan (1/4"=1')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-a5" /> Sheet A5 — Attic / Roof Plan (1/4"=1')</label>
+          </div>
+        </details>
+        <details class="layer-cat" open>
+          <summary>Vertical Elevation Sheets (A1) <span class="cat-badge">4</span></summary>
+          <div class="cat-body">
+            <label class="chk"><input type="checkbox" id="chk-pdf-ef" /> Front Elevation (3/16"=1')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-er" /> Rear Elevation (3/16"=1')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-eright" /> Right Elevation (3/16"=1')</label>
+            <label class="chk"><input type="checkbox" id="chk-pdf-eleft" /> Left Elevation (1/8"=1')</label>
+          </div>
+        </details>
+
+        <label class="small mt8">Overlay Ink Style</label>
+        <select id="pdf-theme" class="full">
+          <option value="magenta" selected>Audit Magenta (Transparent Paper)</option>
+          <option value="cyan">Blueprint Cyan (Transparent Paper)</option>
+          <option value="paper">Original Paper + Black Ink</option>
+        </select>
+
+        <label class="small mt8">Plan Sheet Elevation Offset</label>
+        <select id="pdf-elev" class="full">
+          <option value="floor">Floor Surface Level</option>
+          <option value="mid" selected>Mid-Wall Plan Cut (+4'-6" above floor)</option>
+          <option value="top">Ceiling / Plate Top</option>
+        </select>
+
+        <label class="small mt8">Overlay Opacity</label>
+        <input id="pdf-opacity" type="range" min="0.1" max="1.0" step="0.05" value="0.92" />
+      </div>
+
+      <div class="sec">
+        <h2>3D Tape Measure</h2>
+        <button id="btn-measure" class="btn full">Tape Measure (2-Point)</button>
+        <div id="measure-readout" class="telemetry mt6 small">Measure tool off</div>
+      </div>
+    </section>
+
+    <!-- TAB 5: VERIFICATION & CONFLICTS -->
+    <section id="pane-log" class="pane">
+      <div class="sec">
+        <h2>4-Level Accuracy &amp; Conflict Log</h2>
+        <p class="small">All 4 stories, roof &amp; 4 elevations verified against AutoCAD vector streams on Sheets A1, A2, A4 &amp; A5 (Target: ≤ 0.50").</p>
+        <div id="verify-log" class="vlog-list mt8"></div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Floating Inspector Toast -->
+  <div id="inspector-toast" role="status">
+    <div class="it-title"></div>
+    <pre class="it-body"></pre>
+  </div>
+
+  <!-- Visual WASD Walkthrough Controls Infographic (Auto-shown in Walkthrough Mode) -->
+  <div id="walk-guide" role="region" aria-label="Walkthrough Controls Guide">
+    <div class="wg-hdr">
+      <span class="wg-title">Walkthrough Controls</span>
+      <button id="btn-walk-exit-hud" class="mini-btn" title="Exit Walkthrough Mode">Esc · Exit</button>
+    </div>
+    <div class="wg-body">
+      <div class="wg-keys">
+        <div class="wg-row">
+          <div class="kbd down" data-key="KeyQ"><b>Q</b><span>Down</span></div>
+          <div class="kbd" data-key="KeyW"><b>W</b><span>Fwd</span></div>
+          <div class="kbd up" data-key="KeyE"><b>E</b><span>Up</span></div>
+        </div>
+        <div class="wg-row">
+          <div class="kbd" data-key="KeyA"><b>A</b><span>Left</span></div>
+          <div class="kbd" data-key="KeyS"><b>S</b><span>Back</span></div>
+          <div class="kbd" data-key="KeyD"><b>D</b><span>Right</span></div>
+        </div>
+        <div class="wg-row wide">
+          <div class="kbd wide" data-key="ShiftLeft"><b>⇧ Shift</b><span>Hold for 2× Speed</span></div>
+        </div>
+      </div>
+      <div class="wg-mouse">
+        <div class="wg-mitem"><span class="wg-icon">🖱️</span><div><b>Click &amp; Drag</b><small>Look around 360°</small></div></div>
+        <div class="wg-mitem"><span class="wg-icon">↕️</span><div><b>Scroll Wheel</b><small>Step forward / back</small></div></div>
+        <div class="wg-mitem"><span class="wg-icon">⬆️⬇️</span><div><b>Q / E Keys</b><small>Float down / up floors</small></div></div>
+        <div class="wg-mitem"><span class="wg-icon">⎋</span><div><b>Esc Key</b><small>Return to Orbit view</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Hint Bar -->
+  <div id="hint-bar">
+    Left-drag: Orbit &nbsp;·&nbsp; Right-drag / Shift-drag: Pan &nbsp;·&nbsp; Scroll / Pinch: Zoom &nbsp;·&nbsp; Click any Door or Window to animate
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
