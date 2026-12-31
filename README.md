@@ -1,20 +1,26 @@
-# 24 Marion Ave, Cliffside Park, NJ — Complete 3.5-Story Interactive 3D Architectural Model
+# Project NJ 2027 — 24 Marion Ave Interactive 3.5-Story 3D Architectural Model (`v2.1`)
 
-A 100% self-contained, offline interactive WebGL 3D architectural model rebuilt strictly from the V.C.A. Group (`WR-23-02`) architectural PDF drawings (`source/24_Marion_Ave_Plans.pdf`) and Marl Martins site survey—targeting **≤ 0.50" geometric accuracy** across all four building levels (verified **0.08" max deviation** across 39 automated benchmarks + zero-parallax Orthographic PDF overlay audits for every floor).
+> **Live Interactive 3D Site (GitHub Pages):** https://e-bernoulli.github.io/Project-NJ-2027/  
+> **Release Notes (What Changed & What Hasn't):** [`CHANGELOG.md`](./CHANGELOG.md)  
+> **Simple Workflow, Option 2 Style System & Cloud Guide:** [`docs/WORKFLOW.md`](./docs/WORKFLOW.md)  
+> **AI Agent Handoff Memory:** [`AGENTS.md`](./AGENTS.md)
+
+A 100% self-contained interactive WebGL 3D architectural model of **24 Marion Ave, Cliffside Park, NJ 07010** rebuilt strictly from the V.C.A. Group (`WR-23-02`) architectural PDF drawings, Marl Martins site survey, and Simon's `revision_2026_Dec` **Option 2** interior selections—targeting **≤ 0.50" geometric accuracy** across all four building levels (verified **0.08" max deviation** across 39 automated benchmarks + 9 zero-parallax Orthographic PDF overlay audits).
+
+![Project NJ 2027 Workflow Infographic](./docs/workflow-infographic.svg)
 
 ## Quick Start
 
-### Option A — Single Self-Contained HTML File (Shareable / Double-Click)
-Double-click **`dist/24_Marion_Ave_3D_Model.html`** (`9.86 MB`) directly in **Safari** (macOS / iPad) or **Chrome** — no server and no extra files required. Includes Three.js r170, all 4 floors + roof + full 3×3 neighborhood + Marion Ave & Wayne Ave streetscapes, live **Map View / Earth (Sat)** 3D overlay switcher (with clean offline fallback), touch/trackpad pinch-to-zoom, collapsible sidebar (`‹ Hide` / `☰ Controls`), and all **9** pixel-registered PDF overlay sheets (**5 floor/site plans + 4 vertical Sheet A1 elevations**) embedded inline.
+### Option A — Live HTTPS Web App (Zero Install, Any Device)
+Open **https://e-bernoulli.github.io/Project-NJ-2027/** directly in **Safari** (Mac / iPad / iPhone) or **Chrome**. Every push to `main` automatically verifies all 39 accuracy benchmarks and deploys live via GitHub Actions.
 
-Rebuild anytime after editing `src/`:
-```bash
-python3 tools/build_standalone.py
-```
+### Option B — Offline Standalone HTML (GitHub Releases)
+Download **`24_Marion_Ave_3D_Model.html`** (`10.55 MB`) from [GitHub Releases](https://github.com/e-bernoulli/Project-NJ-2027/releases) (or run `python3 tools/build_standalone.py`) and double-click directly in **Safari** or **Chrome** — no server and no extra files required. Includes Three.js r170, all 4 floors + covered rooftop patio overhang + 3×3 neighborhood + real 33k-tri 2021 Tesla Model Y CAD mesh + all **9** pixel-registered PDF overlay sheets embedded inline.
 
-### Option B — Modular Development Server
+### Option C — Local Development Server
 ```bash
-cd "/Users/david.hong/Library/CloudStorage/GoogleDrive-davidhong.inc@gmail.com/My Drive/David Real Estate/New Jersey/24 Marion Ave/NJ_home_3d_model"
+git clone https://github.com/e-bernoulli/Project-NJ-2027.git
+cd Project-NJ-2027
 python3 serve.py
 ```
 
@@ -73,37 +79,40 @@ bash tools/capture_renders.sh
 ## Project Structure
 
 ```
-NJ_home_3d_model/
-├── AGENTS.md                   # Workspace memory (coordinates, datums, rules, conflicts)
-├── README.md                   # Project overview & quick start
-├── index.html                  # Full 3.5-story HUD, Sun sliders, Collapsible Layers & PDF Audit UI
-├── serve.py                    # Local offline HTTP server (port 8424)
-├── source/24_Marion_Ave_Plans.pdf
-├── vendor/three/three.module.min.js
-├── assets/overlays/            # 9 pixel-registered PDF overlay PNGs (5 plans + 4 Sheet A1 elevations)
-├── dist/24_Marion_Ave_3D_Model.html  # Single self-contained HTML (9.86 MB, Safari & Chrome file:// verified)
-├── docs/verification/          # Verified WebGL renders (Safari WebKit & Chrome: 3x3, Map/Earth, Plans & Elevations)
-├── renders/                    # High-DPI reference PNG renders of source PDF sheets
+Project-NJ-2027/
+├── AGENTS.md                         # Canonical AI agent memory (world frame, datums, Option 2 style, rules)
+├── CHANGELOG.md                      # Clear release notes (what changed & what has NOT changed)
+├── README.md                         # Project overview, live link & workflow infographic
+├── index.html                        # Full 3.5-story HUD, Sun sliders, Tesla toggle, WASD infographic & PDF Audit UI
+├── serve.py                          # Local offline HTTP server (port 8424)
+├── .github/workflows/
+│   └── ci-pages-release.yml          # GitHub Actions: 39-check accuracy gate, standalone HTML build, Pages & Releases
+├── docs/
+│   ├── WORKFLOW.md                   # Simple direct-to-main flow, Option 2 style contract & cloud guide
+│   └── workflow-infographic.svg      # Visual workflow & architecture infographic
+├── vendor/three/three.module.min.js  # Vendored Three.js r170 (zero external CDNs)
+├── assets/
+│   ├── overlays/                     # 9 pixel-registered PDF overlay PNGs (5 plans + 4 Sheet A1 elevations)
+│   └── models/tesla_model_y_2021.json# Real decimated 33k-tri pre-2025 (2021) Tesla Model Y CAD mesh (671 KB)
 ├── src/
-│   ├── main.js                 # Application controller, Sun Day/Night UI, Peeler, Audit Mode
-│   ├── styles.css              # Dark architectural HUD + Day/Night gradient track styling
+│   ├── main.js                       # App controller, Sun Day/Night playback, Tesla placement, WASD HUD, Audit Mode
+│   ├── styles.css                    # Dark architectural HUD, Day/Night gradient track & WASD key infographic
 │   ├── data/
-│   │   ├── project.js          # Datums, bearings, 5-sheet registration & Conflict/Verify log
-│   │   ├── site.js             # Lot, Marion Ave streetscape, trees/hedges & neighbor massing
-│   │   ├── floor0_basement.js  # Basement + chamfered sloped garage slabs (A2)
-│   │   ├── floor1_first.js     # 1st Floor + cantilevers + rear composite decks (A4 Left)
-│   │   ├── floor2_second.js    # 2nd Floor + interlocking Z-wall Master WICs (A4 Right)
-│   │   └── floor3_attic_roof.js# Attic + roof balconies + mansard-hip roof (A5 + A1)
+│   │   ├── project.js                # Datums, WGS84 bearings, 9-sheet registration & Verification/Conflict log
+│   │   ├── site.js                   # Lot, Marion Ave + Wayne Ave streetscapes & 3×3 OSM neighborhood
+│   │   ├── floor0_basement.js        # Basement + chamfered garage slabs + Unit A Option 2 mudroom cubbies & bath
+│   │   ├── floor1_first.js           # 1st Floor + Unit A Rev 2026_Dec 181" kitchen, 133" Breccia island, 123" pantry
+│   │   ├── floor2_second.js          # 2nd Floor + Unit A Master Wet Room (tub/travertine/brass) & slat wall
+│   │   └── floor3_attic_roof.js      # Attic + 6'-0" covered front rooftop patio overhang + Mansard-Hip roof
 │   └── engine/
-│       ├── builder.js          # Unified parametric geometry, doors, windows, roof & streetscape
-│       ├── materials.js        # Procedural world-UV brick, Hardie, oak, shingles & glass
-│       ├── solar.js            # NOAA solar ephemeris + survey north mapping + DOY helpers
-│       ├── camera.js           # Damped Orbit, WASD Walkthrough & Orthographic Audit camera
-│       └── measure.js          # 2-point 3D tape measure
+│       ├── builder.js                # Parametric geometry, Option 2 built-ins, roof overhang & Tesla Model Y loader
+│       ├── materials.js              # Procedural Option 2 materials (Prodigy, Salt of the Earth, Breccia, Aston, etc.)
+│       ├── solar.js                  # NOAA solar ephemeris + WGS84 north mapping + DOY helpers
+│       ├── camera.js                 # Damped Orbit, WASD + Q/E Walkthrough & Orthographic Audit camera
+│       └── measure.js                # 2-point 3D tape measure
 └── tools/
-    ├── build_standalone.py     # Builds self-contained dist/24_Marion_Ave_3D_Model.html
-    ├── capture_renders.sh      # Portable 8-view headless Chrome verification capture script
-    ├── pdf_render.m / pdf_render
-    ├── extract_vectors.py / extract_upper_floors.py
-    └── verify_accuracy.py      # 39-benchmark 4-level accuracy verification script
+    ├── build_standalone.py           # Builds self-contained dist/24_Marion_Ave_3D_Model.html
+    ├── verify_accuracy.py            # 39-benchmark 4-level accuracy verification gate (<= 0.50")
+    ├── capture_renders.sh            # Headless Chrome visual verification script
+    └── extract_*.py / pdf_render.m   # PDF vector & sheet extraction toolchain
 ```

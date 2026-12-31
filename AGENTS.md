@@ -1,6 +1,6 @@
-# Workspace Agent Guide — 24 Marion Ave 3D Architectural Model
+# Workspace Agent Guide — Project NJ 2027 (24 Marion Ave 3D Model)
 
-This file is the canonical project memory for any Antigravity session opened inside `NJ_home_3d_model`. Read this before modifying geometry, overlays, or UI.
+This file is the canonical project memory for **Project NJ 2027** (`https://github.com/e-bernoulli/Project-NJ-2027`, live at `https://e-bernoulli.github.io/Project-NJ-2027/`). Read this file, [`CHANGELOG.md`](./CHANGELOG.md), and [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) before modifying geometry, materials, overlays, or UI.
 
 ---
 
@@ -60,7 +60,14 @@ All 9 PNGs live in `assets/overlays/` and map to exact world bounds via `PROJECT
 - **3×3 Neighborhood Shadow Context:** Real OSM footprints + Sheet A1 survey for 8 surrounding dwellings (`2` flanking + `3` across Marion Ave + `3` rear Wayne Ave + `3` rear garages) enabled ON by default with `d = 195` (`far = 520`) directional shadow frustum.
 - **Garage Chamfer Slabs:** `slab_garage_a` and `slab_garage_b` use 5-sided `slopedPolygon` geometry (`makeSlopedPolygonSlab`) clipped strictly along the 45° diagonal fire walls (`0.00"` spillover).
 - **Exterior Cladding Continuity:** 1st and 2nd floor exterior walls span continuously across the `1'-2"` floor-to-floor rim joists (`y1 = prevCeiling`), and interior `woodFloor` slabs are inset `0.06'` inside the outer brick/Hardie face.
-- **Material & Style Palette:** Modern Cliffside Park shaded style — warm red-brown brick base & front corner piers, light-grey Hardie Panel siding, dark charcoal metal accent bands & black Andersen frames, charcoal architectural shingles, select red oak floors, composite rear decks, 42" glass balcony guardrails, built-in fixtures only (no loose furniture/cars).
+- **Unit A (`revision_2026_Dec` — Option 2 Style Palette, Applied in `v2.1`):**
+  - **Walls / Trim / Interior Doors:** SW 9583 Sanctuary (`#ebe8e0` / `#e5e1d7`); **Ceilings:** SW 7551 Greek Villa (`#f3f0e8`); **Floors:** Pale Natural White Oak (`#cbb292`); **Hardware:** Kwikset Milan Matte Black (`#22252a`).
+  - **Unit A Kitchen (`floor1_first.js`):** Side window `W1-LA3` removed; `181"` straight left wall run (`45"` dining return stub); **Tafisa Prodigy** (`#b29f84`) lowers/island/123" pantry; **Tafisa Salt of the Earth** (`#886f54`) uppers/hood/tall surround & Basement mudroom cubbies; **Porcelanosa Aston Natural** (`#c4b9a8`) perimeter quartzite; **Breccia Imperiale** (`#4c3e30`) `133"` island stone w/ undermount sink.
+  - **Unit A Interiors:** Front bay window seats (`f1_seat_a`, `f2_seat_a`) removed; Living Room plaster FP + flanking oak arched niches + curved wood-slat tray ceiling; Family Room Epodex Cappuccino microcement FP + `12'-1"` dark walnut hearth; Master Bedroom vertical oak acoustic slat wall + honed limestone mantel; Master Bath full **Wet Room** (vertical travertine, cream/travertine inlay floor, oval soaking tub, quartz curb, frameless glass w/ brushed brass, travertine bench, floating oak double vanity); distinct Option 2 tile palettes in all 4 remaining Unit A baths; Basement hallway `6'-9" × 8'-0"` walnut mudroom cubbies.
+  - **Unit B (Right Side):** Intentionally kept on original V.C.A. Group baseline plans until Unit B selections are provided.
+- **Scale Reference Vehicle (`assets/models/tesla_model_y_2021.json`):** Real decimated 33,205-tri pre-2025 (2021 non-Juniper) Pearl White Tesla Model Y CAD mesh (`671 KB`, exact factory `15'-7" L × 6'-8" W × 5'-4.9" H`), toggleable between Unit A Driveway & Unit A Garage.
+- **Roof & Front Rooftop Patio Overhang (`v2.0`):** `6'-0"` covered front rooftop patio overhang (`Z = -15.51' → -9.51'`) w/ 3 wrapped `6"×6"` columns, continuous front-to-back longitudinal ridge (`X = 17.333`, `Y = 40.25'`), true 45° lower rear hip (`yRearTop = 36.15'`, `zRear = -56.00'`), dead-vertical mansard ends (`Z = -15.51' / -35.01'`).
+- **Simple GitHub Flow & Cloud CI:** Direct pushes to `main` (David & Simon both have Write access; no formal PR approval gate). `.github/workflows/ci-pages-release.yml` runs `verify_accuracy.py`, builds `dist/24_Marion_Ave_3D_Model.html`, deploys GitHub Pages on `main`, and publishes a GitHub Release with attached offline HTML on any `v*` tag push.
 
 ---
 
