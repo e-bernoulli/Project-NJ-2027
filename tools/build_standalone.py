@@ -103,6 +103,9 @@ def build():
         (
             "src/engine/builder.js",
             [
+                "makeBox",
+                "makeTriPlane",
+                "makeQuadPlane",
                 "buildSite",
                 "buildGeoGround",
                 "buildWallWithOpenings",
@@ -111,12 +114,12 @@ def build():
                 "buildStairs",
                 "buildRailings",
                 "buildBuiltIns",
-                "buildRoof",
                 "buildPdfOverlay",
                 "buildFloorLevel",
-                "buildTeslaModelY",
             ],
         ),
+        ("src/engine/roof.js", ["buildRoof"]),
+        ("src/engine/vehicle.js", ["buildTeslaModelY"]),
         ("src/main.js", []),
     ]
 

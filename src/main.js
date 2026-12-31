@@ -16,7 +16,9 @@ import { FLOOR3_ATTIC } from './data/floor3_attic_roof.js';
 import { createMaterials } from './engine/materials.js';
 import { CameraController } from './engine/camera.js';
 import { computeSunPosition, computeSolarArcPoints, formatHour, dayOfYear, monthDayFromDoy } from './engine/solar.js';
-import { buildSite, buildGeoGround, buildFloorLevel, buildPdfOverlay, buildTeslaModelY } from './engine/builder.js';
+import { buildSite, buildGeoGround, buildFloorLevel, buildPdfOverlay } from './engine/builder.js';
+import { buildRoof } from './engine/roof.js';
+import { buildTeslaModelY } from './engine/vehicle.js';
 import { MeasureTool, formatFeetInches } from './engine/measure.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -93,6 +95,10 @@ class App {
 
     for (const fd of FLOOR_DATA) {
       const lvl = buildFloorLevel(fd, this.mats);
+      if (fd.roof) {
+        lvl.roofGroup = buildRoof(fd.roof, this.mats);
+        lvl.root.add(lvl.roofGroup);
+      }
       lvl.labelsGroup.visible = false;
       this.floors[fd.id] = lvl;
       this.buildingGroup.add(lvl.root);

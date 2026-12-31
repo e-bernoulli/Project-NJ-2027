@@ -34,7 +34,7 @@ function applyWorldBoxUVs(geo, cx, cy, cz) {
   uv.needsUpdate = true;
 }
 
-function makeBox(x1, x2, y1, y2, z1, z2, mat, edgeMat = null, castShadow = true) {
+export function makeBox(x1, x2, y1, y2, z1, z2, mat, edgeMat = null, castShadow = true) {
   const w = Math.abs(x2 - x1);
   const h = Math.abs(y2 - y1);
   const d = Math.abs(z2 - z1);
@@ -138,7 +138,7 @@ function makeSlopedSlab(x1, x2, z1, z2, yAtZ1, yAtZ2, thickness, mat, edgeMat = 
   return mesh;
 }
 
-function makeTriPlane(p0, p1, p2, mat, edgeMat = null) {
+export function makeTriPlane(p0, p1, p2, mat, edgeMat = null) {
   const v = [p0, p1, p2].map(p => new THREE.Vector3(p[0], p[1], p[2]));
   const e1 = v[1].clone().sub(v[0]);
   const e2 = v[2].clone().sub(v[0]);
@@ -165,7 +165,7 @@ function makeTriPlane(p0, p1, p2, mat, edgeMat = null) {
   return mesh;
 }
 
-function makeQuadPlane(p0, p1, p2, p3, mat, edgeMat = null) {
+export function makeQuadPlane(p0, p1, p2, p3, mat, edgeMat = null) {
   // Quad from 4 Vector3/array points [p0, p1, p2, p3] with world-scaled planar UVs
   const v = [p0, p1, p2, p3].map(p => new THREE.Vector3(p[0], p[1], p[2]));
   const uAxis = v[1].clone().sub(v[0]).normalize();
@@ -1220,116 +1220,6 @@ export function buildBuiltIns(items, mats) {
 }
 
 // =============================================================================
-// 7. ARCHITECTURAL MANSARD-HIP SHINGLE ROOF & BULKHEAD CAP (SHEET A5 + A1)
-// =============================================================================
-export function buildRoof(roofSpec, mats) {
-  const g = new THREE.Group();
-  g.name = 'RoofAssembly';
-  const r = roofSpec;
-  const eb = r.eaveBounds;
-  const ac = r.atticCore;
-  const bk = r.bulkheadCore;
-  const po = r.patioOverhang;
-  const yE = r.eaveY;                      // 29.65'
-  const yEDrop = r.eaveDropY ?? 29.05;     // 29.05' (rafter-tail / gutter drip tip)
-  const yRearTop = r.rearHipTopY ?? 36.15; // 36.15' (lower rear hip ridge behind bulkhead)
-  const yS = r.capSoffitY ?? 38.667;       // 38.667' (upper fascia bottom & patio overhang soffit)
-  const yT = r.capEaveY ?? 39.65;          // 39.65' (upper fascia top / mansard top)
-  const yP = r.peakY ?? 40.25;             // 40.25' (longitudinal center ridge along X=17.333)
-  const xR = r.ridgeX ?? 17.333;
-  const meta = { inspectType: 'roof', title: 'Mansard-Hip Roof & Front Rooftop Patio Overhang', detail: '30-yr fiberglass shingles, 6\'-0" covered front patio overhang w/ 3 posts, longitudinal 40\'-7" peak' };
-
-  const addPlane = (p0, p1, p2, p3, mat) => {
-    const m = makeQuadPlane(p0, p1, p2, p3, mat, mats.edgeDark);
-    m.userData = meta;
-    g.add(m);
-  };
-  const addTri = (p0, p1, p2, mat) => {
-    const m = makeTriPlane(p0, p1, p2, mat, mats.edgeDark);
-    m.userData = meta;
-    g.add(m);
-  };
-
-  // 1. Left & Right Side Mansard Slopes (Dead-vertical front at Z=-15.507, rear at Z=-35.007, extending to drip tip!)
-  addPlane([eb.xMinDrip, yEDrop, eb.zFront], [eb.xMinDrip, yEDrop, ac.zMid], [ac.xMin, yT, ac.zMid], [ac.xMin, yT, ac.zFront], mats.roofShingle);
-  addPlane([eb.xMaxDrip, yEDrop, ac.zMid], [eb.xMaxDrip, yEDrop, eb.zFront], [ac.xMax, yT, ac.zFront], [ac.xMax, yT, ac.zMid], mats.roofShingle);
-
-  // 2. Lower Rear 45° Hip Shingle Roof (True coplanar hip planes — no flat shelf under AR 21 powder windows!)
-  // Center rear slope behind stair bulkhead (eave Z=-56.00 -> bulkhead Z=-42.087 at Y=36.15')
-  addPlane([eb.xMin, yE, eb.zRear], [eb.xMax, yE, eb.zRear], [25.920, yRearTop, -42.087], [9.087, yRearTop, -42.087], mats.roofShingle);
-  // Left & Right rear side-hips (single mathematically coplanar quads sloping smoothly down to side eaves!)
-  addPlane([eb.xMin, yE, ac.zMid], [eb.xMin, yE, eb.zRear], [9.087, yRearTop, -42.087], [9.087, yRearTop, ac.zMid], mats.roofShingle);
-  addPlane([eb.xMax, yE, eb.zRear], [eb.xMax, yE, ac.zMid], [25.920, yRearTop, ac.zMid], [25.920, yRearTop, -42.087], mats.roofShingle);
-
-  // 3. Front & Rear Mansard Gable Cheek Returns (double-sided Hardie triangles closing mansard ends cleanly)
-  const cheekMat = mats.exteriorHardie.clone();
-  cheekMat.side = THREE.DoubleSide;
-  // Front balcony cheeks at Z=-15.507
-  addTri([eb.xMinDrip, yEDrop, eb.zFront], [ac.xMin, yEDrop, eb.zFront], [ac.xMin, yT, ac.zFront], cheekMat);
-  addTri([ac.xMax, yEDrop, eb.zFront], [eb.xMaxDrip, yEDrop, eb.zFront], [ac.xMax, yT, ac.zFront], cheekMat);
-  // Rear mansard cheeks at Z=-35.007 (closing step from sloped rear hip up to mansard top yT)
-  addTri([eb.xMin, yE, ac.zMid], [ac.xMin, 33.10, ac.zMid], [ac.xMin, yT, ac.zMid], cheekMat);
-  addTri([eb.xMax, yE, ac.zMid], [ac.xMax, yT, ac.zMid], [ac.xMax, 32.82, ac.zMid], cheekMat);
-
-  // 4. Continuous Longitudinal-Ridge Upper Membrane Cap (Ridge along X=17.333 at Y=40.25' from Z=-9.507..-42.60!)
-  const capFrontZ = po ? po.zFront : ac.zFront;
-  // Main Attic + Front Rooftop Patio Overhang Left & Right Cap Slopes
-  addPlane([ac.xMin, yT, capFrontZ], [xR, yP, capFrontZ], [xR, yP, ac.zMid], [ac.xMin, yT, ac.zMid], mats.roofMembrane);
-  addPlane([xR, yP, capFrontZ], [ac.xMax, yT, capFrontZ], [ac.xMax, yT, ac.zMid], [xR, yP, ac.zMid], mats.roofMembrane);
-  // Rear Stair Bulkhead Cap (continues same longitudinal ridge plane Y=40.25' cleanly to Z=-42.60!)
-  const yBkEave = yP - ((xR - bk.xMin) / (xR - ac.xMin)) * (yP - yT);
-  addPlane([bk.xMin, yBkEave, ac.zMid], [xR, yP, ac.zMid], [xR, yP, bk.zRear], [bk.xMin, yBkEave, bk.zRear], mats.roofMembrane);
-  addPlane([xR, yP, ac.zMid], [bk.xMax, yBkEave, ac.zMid], [bk.xMax, yBkEave, bk.zRear], [xR, yP, bk.zRear], mats.roofMembrane);
-
-  // Front & Rear Gable/Rake End-Cap Triangles closing the longitudinal ridge cap cleanly
-  const capEndMat = mats.metalAccent.clone();
-  capEndMat.side = THREE.DoubleSide;
-  addTri([ac.xMin, yT, capFrontZ], [ac.xMax, yT, capFrontZ], [xR, yP, capFrontZ], capEndMat);
-  addTri([bk.xMax, yBkEave, bk.zRear], [bk.xMin, yBkEave, bk.zRear], [xR, yP, bk.zRear], capEndMat);
-  // Rear attic wing end-caps at Z=-35.007 flanking the bulkhead
-  addPlane([ac.xMin, yS, ac.zMid], [bk.xMin, yS, ac.zMid], [bk.xMin, yBkEave, ac.zMid], [ac.xMin, yT, ac.zMid], capEndMat);
-  addPlane([bk.xMax, yS, ac.zMid], [ac.xMax, yS, ac.zMid], [ac.xMax, yT, ac.zMid], [bk.xMax, yBkEave, ac.zMid], capEndMat);
-
-  // 5. Front Rooftop Patio Overhang Soffit, Fascia Band (Y=38.67..39.65) & 3 Support Columns (Sheet A1 & A5!)
-  if (po) {
-    // Underside patio overhang ceiling soffit (flush with CLG. Y=38.67')
-    const pSoffit = makeBox(po.xMin, po.xMax, yS, yS + 0.14, po.zBack, po.zFront, mats.interior, mats.edgeDark, true);
-    if (pSoffit) { pSoffit.userData = meta; g.add(pSoffit); }
-    // Front & side overhang perimeter fascia (Y=38.67..39.65, 0.98' tall covering 2×12 framing)
-    g.add(makeBox(po.xMin - 0.08, po.xMax + 0.08, yS, yT, po.zFront - 0.14, po.zFront + 0.08, mats.metalAccent, mats.edgeDark));
-    g.add(makeBox(po.xMin - 0.08, po.xMin + 0.14, yS, yT, po.zBack, po.zFront, mats.metalAccent, mats.edgeDark));
-    g.add(makeBox(po.xMax - 0.14, po.xMax + 0.08, yS, yT, po.zBack, po.zFront, mats.metalAccent, mats.edgeDark));
-    // 3 Wrapped 6"×6" Support Columns at Z=-10.507..-10.007 (Unit A Left, Center on Privacy Wall, Unit B Right)
-    for (const p of po.posts || []) {
-      const col = makeBox(p.x1, p.x2, p.y1, p.y2, p.z1, p.z2, mats.exteriorHardie, mats.edgeDark, true);
-      if (col) {
-        col.userData = { inspectType: 'roof', title: 'Rooftop Patio Overhang Column (6"×6")', detail: 'Supports 6\'-0" covered front roof balcony overhang (Sheet A1 & A5)' };
-        g.add(col);
-      }
-    }
-  }
-
-  // 6. Dark Charcoal Perimeter Fascia, Upper Attic/Bulkhead Cornice & Vented Soffits
-  const fh = 0.65;
-  // Lower eave perimeter fascia & gutters
-  g.add(makeBox(eb.xMin - 0.08, eb.xMin + 0.18, yE - fh, yE + 0.08, eb.zRear, eb.zFront, mats.metalAccent, mats.edgeDark));
-  g.add(makeBox(eb.xMax - 0.18, eb.xMax + 0.08, yE - fh, yE + 0.08, eb.zRear, eb.zFront, mats.metalAccent, mats.edgeDark));
-  g.add(makeBox(eb.xMin - 0.08, eb.xMax + 0.08, yE - fh, yE + 0.08, eb.zRear - 0.08, eb.zRear + 0.18, mats.metalAccent, mats.edgeDark));
-  // Upper attic & bulkhead fascia band (Y=38.67..39.65 / yBkEave)
-  g.add(makeBox(ac.xMin - 0.08, ac.xMin + 0.14, yS, yT, ac.zMid, ac.zFront, mats.metalAccent, mats.edgeDark));
-  g.add(makeBox(ac.xMax - 0.14, ac.xMax + 0.08, yS, yT, ac.zMid, ac.zFront, mats.metalAccent, mats.edgeDark));
-  g.add(makeBox(bk.xMin - 0.08, bk.xMin + 0.14, yS, yBkEave, bk.zRear, ac.zMid, mats.metalAccent, mats.edgeDark));
-  g.add(makeBox(bk.xMax - 0.14, bk.xMax + 0.08, yS, yBkEave, bk.zRear, ac.zMid, mats.metalAccent, mats.edgeDark));
-  g.add(makeBox(bk.xMin - 0.08, bk.xMax + 0.08, yS, yBkEave, bk.zRear - 0.10, bk.zRear + 0.12, mats.metalAccent, mats.edgeDark));
-  // Underside vented soffits closing the 1'-0" lower eave overhangs cleanly
-  g.add(makeBox(eb.xMin, -2.0, yE - fh, yE - fh + 0.15, eb.zRear, eb.zFront, mats.interior, null, false));
-  g.add(makeBox(36.0, eb.xMax, yE - fh, yE - fh + 0.15, eb.zRear, eb.zFront, mats.interior, null, false));
-  g.add(makeBox(eb.xMin, eb.xMax, yE - fh, yE - fh + 0.15, eb.zRear, -54.67, mats.interior, null, false));
-
-  return g;
-}
-
-// =============================================================================
 // 8. PIXEL-REGISTERED PDF VALIDATION OVERLAY SHADER
 // =============================================================================
 export function buildPdfOverlay(regConfig) {
@@ -1487,12 +1377,6 @@ export function buildFloorLevel(floorData, mats) {
   }
   root.add(labelsGroup);
 
-  let roofGroup = null;
-  if (floorData.roof) {
-    roofGroup = buildRoof(floorData.roof, mats);
-    root.add(roofGroup);
-  }
-
   return {
     id: floorData.id,
     data: floorData,
@@ -1509,70 +1393,8 @@ export function buildFloorLevel(floorData, mats) {
     deckRailGroup,
     builtInsGroup,
     labelsGroup,
-    roofGroup,
+    roofGroup: null,
     doorControllers,
     windowControllers,
   };
-}
-
-// =============================================================================
-// 10. TO-SCALE 2021/2022 PEARL WHITE TESLA MODEL Y (PRE-JUNIPER CAD MESH!)
-// Real exterior CAD geometry (33,205 tris across 7 PBR material groups)
-// scaled to exact factory dimensions: 15'-7" L (187.0") × 6'-8" W × 5'-4.9" H.
-// Local origin: (0, 0, 0) at center of ground contact plane; nose faces -Z.
-// =============================================================================
-export function buildTeslaModelY(onReady = null) {
-  const g = new THREE.Group();
-  g.name = 'TeslaModelY2022';
-
-  const meta = {
-    inspectType: 'vehicle',
-    title: '2021–2022 Tesla Model Y (Pre-Juniper CAD · Pearl White)',
-    detail: '15\'-7" L (187.0") × 6\'-3.6" Body / 6\'-11.8" w/ Mirrors × 5\'-4" H · Real 33k-tri CAD Mesh',
-  };
-
-  const partMats = {
-    paint: new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.18, metalness: 0.18, side: THREE.DoubleSide }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.45, side: THREE.DoubleSide }),
-    trim:  new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.65, metalness: 0.12, side: THREE.DoubleSide }),
-    tire:  new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 0.92, metalness: 0.02, side: THREE.DoubleSide }),
-    rim:   new THREE.MeshStandardMaterial({ color: 0x2b313b, roughness: 0.30, metalness: 0.65, side: THREE.DoubleSide }),
-    drl:   new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe2f1ff, emissiveIntensity: 0.85, roughness: 0.12, side: THREE.DoubleSide }),
-    tail:  new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xb91c1c, emissiveIntensity: 0.75, roughness: 0.20, side: THREE.DoubleSide }),
-  };
-
-  const populateFromData = (data) => {
-    while (g.children.length) g.remove(g.children[0]);
-    const inv = 1 / (data.scaleFt || 1000);
-    for (const [key, p] of Object.entries(data.parts || {})) {
-      if (!p.v || !p.v.length || !p.i || !p.i.length) continue;
-      const pos = new Float32Array(p.v.length);
-      for (let k = 0; k < p.v.length; k++) pos[k] = p.v[k] * inv;
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setIndex(p.i);
-      geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, partMats[key] || partMats.trim);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      m.userData = meta;
-      g.add(m);
-    }
-    if (onReady) onReady();
-  };
-
-  const inlineMesh = typeof window !== 'undefined' ? window.__INLINE_TESLA_MODEL_Y : null;
-  if (inlineMesh) {
-    populateFromData(inlineMesh);
-  } else {
-    // Lightweight placeholder shadow-box while JSON streams over HTTP (<40ms)
-    const ph = makeBox(-3.15, 3.15, 0.55, 5.20, -7.79, 7.79, partMats.paint, null, true);
-    if (ph) { ph.userData = meta; g.add(ph); }
-    fetch('./assets/models/tesla_model_y_2021.json')
-      .then(r => r.ok ? r.json() : null)
-      .then(data => { if (data) populateFromData(data); })
-      .catch(() => {});
-  }
-
-  return g;
 }

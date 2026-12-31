@@ -1,0 +1,12 @@
+{
+  "name": "Project NJ 2027 — 24 Marion Ave 3D Model",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "forwardPorts": [8424],
+  "portsAttributes": {
+    "8424": {
+      "label": "24 Marion Ave 3D Viewer",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postStartCommand": "python3 tools/verify_accuracy.py"
+}
