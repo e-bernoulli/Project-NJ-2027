@@ -40,7 +40,7 @@ Read `CHANGELOG.md` only when cutting a release or checking history; read `docs/
 - **Exterior Cladding & Roof (`v2.0`):** 1st/2nd exterior walls span rim joists (`y1 = prevCeiling`); `6'-0"` covered front rooftop patio overhang (`Z = -15.51' → -9.51'`) w/ 3 `6"×6"` posts, continuous front-to-back ridge (`X = 17.333, Y = 40.25'`), true 45° lower rear hip (`yRearTop = 36.15'`).
 - **Unit State (`v2.1`):** **Unit A (Left)** uses `revision_2026_Dec` **Option 2** finishes (`W1-LA3` removed, `181"` kitchen, `133"` island, `123"` pantry, Master wet room w/ oval tub, all 5 baths, bsmt mudroom cubbies — see `src/engine/materials.js`). **Unit B (Right)** remains on original V.C.A. baseline plans.
 - **Scale Reference Car:** 33k-tri 2021 Pearl White Tesla Model Y CAD (`assets/models/tesla_model_y_2021.json`), toggleable between Unit A Driveway & Garage.
-- **GitHub & Cloud Flow:** Direct pushes to `main` (David & Simon have Write access). `.github/workflows/ci-pages-release.yml` runs `verify_accuracy.py`, builds `dist/24_Marion_Ave_3D_Model.html`, deploys GitHub Pages, and publishes a GitHub Release on `v*` tags.
+- **GitHub & Cloud Flow:** Direct pushes to `main` (David & Simon/`vixus7` have Write access). Always run `git fetch origin` (and `git pull --rebase origin main` + `verify_accuracy.py` if `origin/main` is ahead) before committing or pushing to avoid collisions. `.github/workflows/ci-pages-release.yml` runs `verify_accuracy.py`, builds `dist/24_Marion_Ave_3D_Model.html`, deploys GitHub Pages, and publishes a GitHub Release on `v*` tags.
 
 ---
 
